@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBPの導線を人の行動で分解する</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .icon {
+            font-size: 1.5em;
+        }
+        .box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .box h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+        .box p {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+        .box ul {
+            margin-left: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+        .box li {
+            margin-bottom: 8px;
+        }
+        .flow-box {
+            background: linear-gradient(135deg, #e7f3ff 0%, #f0f4ff 100%);
+            border: 2px solid #0066cc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .flow-box h4 {
+            color: #0066cc;
+            margin-bottom: 12px;
+            font-size: 1.05em;
+        }
+        .flow-box ul {
+            margin-left: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+        .flow-box li {
+            margin-bottom: 8px;
+        }
+        .pattern-box {
+            border: 2px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: white;
+        }
+        .pattern-box.pattern-a {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+        .pattern-box.pattern-a h4 {
+            color: #dc3545;
+        }
+        .pattern-box.pattern-b {
+            border-color: #ffc107;
+            background: #fffbf0;
+        }
+        .pattern-box.pattern-b h4 {
+            color: #ff9800;
+        }
+        .pattern-box.pattern-c {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+        .pattern-box.pattern-c h4 {
+            color: #28a745;
+        }
+        .pattern-box h4 {
+            margin-bottom: 12px;
+            font-size: 1.05em;
+        }
+        .pattern-box ul {
+            margin-left: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+        .pattern-box li {
+            margin-bottom: 8px;
+        }
+        .arrow {
+            color: #667eea;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        .important-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8b6 100%);
+            border: 2px solid #ffc107;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .important-box h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        .important-box p {
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+        .important-box ul {
+            margin-left: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+        .important-box li {
+            margin-bottom: 8px;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        .red-text {
+            color: #dc3545;
+            font-weight: 500;
+        }
+        .green-text {
+            color: #28a745;
+            font-weight: 500;
+        }
+        .step-box {
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 12px;
+        }
+        .step-box h5 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+        .step-box p {
+            color: #333;
+            margin: 0;
+        }
+        .conclusion-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .conclusion-box p {
+            color: #155724;
+            font-weight: 500;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+        }
+        .footer p {
+            color: #666;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+        .data-highlight {
+            background: #e7f3ff;
+            border: 2px solid #0066cc;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 12px 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 GBPの導線を人の行動で分解する</h1>
+        </header>
+
+        <div class="content">
+            <!-- セクション① -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🔍</span>
+                    <span>①GBPでの行動フロー</span>
+                </div>
+
+                <div class="flow-box">
+                    <h4>GBPでの行動は、だいたいこの順番👇</h4>
+                    <ul>
+                        <li><strong>①検索する</strong><br><span style="color: #666; font-size: 0.9em;">（外構 おしゃれ / 外構 会社 / エクステリア ○○市）</span></li>
+                        <li><strong>②候補を見る</strong><br><span style="color: #666; font-size: 0.9em;">→ 検索結果（ローカルパック含む）</span></li>
+                        <li><strong>③絞り込む</strong><br><span style="color: #666; font-size: 0.9em;">→ MAP表示で比較（写真・口コミ・距離・営業時間・星）</span></li>
+                        <li><strong>④行動</strong><br><span style="color: #666; font-size: 0.9em;">→ 通話 / ルート / Web</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- セクション② -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">📊</span>
+                    <span>②「検索」が多い状態って何が起きてる？</span>
+                </div>
+
+                <div class="box">
+                    <h3>検索数が多い＝👇</h3>
+                    <ul>
+                        <li>「情報を集めたい」</li>
+                        <li>「どんな店があるか知りたい」</li>
+                        <li>「まだ決めてない」</li>
+                    </ul>
+                    <p style="margin-top: 12px;"><span class="arrow">つまり</span><span class="arrow">👉</span><strong>検討初期〜中期の人が多い</strong></p>
+                    <p style="margin-top: 8px; color: #555;">ここでは：</p>
+                    <ul style="margin-top: 5px;">
+                        <li>1社に決める気はまだない</li>
+                        <li>とりあえず"広く"見ている</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- セクション③ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🗺️</span>
+                    <span>③「地図（MAP）」が多い状態って何？</span>
+                </div>
+
+                <div class="box">
+                    <h3>MAP表示が増えるのは👇</h3>
+                    <ul>
+                        <li>距離・場所を気にし始めた</li>
+                        <li>行ける店を絞りたい</li>
+                        <li>候補を3〜4社まで落とす段階</li>
+                    </ul>
+                    <p style="margin-top: 12px;"><span class="arrow">👉</span><strong>比較検討の"後半"</strong></p>
+                </div>
+            </div>
+
+            <!-- セクション④ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">⚖️</span>
+                    <span>④「検索 ＞ MAP」はこう読める</span>
+                </div>
+
+                <div class="pattern-box pattern-a">
+                    <h4>パターンA：検索 ≫ MAP</h4>
+                    <ul>
+                        <li>調べてる人は多い</li>
+                        <li>でも 候補に残ってない</li>
+                        <li>or 比較途中で脱落</li>
+                    </ul>
+                    <p style="margin-top: 12px; color: #333;"><span class="arrow">👉</span><strong class="red-text">比較検討層が"滞留"している</strong></p>
+                </div>
+
+                <div class="pattern-box pattern-b">
+                    <h4>パターンB：検索 ≒ MAP</h4>
+                    <ul>
+                        <li>調べた人が</li>
+                        <li>ちゃんと候補に入れている</li>
+                    </ul>
+                    <p style="margin-top: 12px; color: #333;"><span class="arrow">👉</span><strong style="color: #ff9800;">比較を経て次段階に進んでいる</strong></p>
+                </div>
+
+                <div class="pattern-box pattern-c">
+                    <h4>パターンC：MAP ＞ 検索</h4>
+                    <ul>
+                        <li>指名・近隣・即決層が多い</li>
+                    </ul>
+                    <p style="margin-top: 12px; color: #333;"><span class="arrow">👉</span><strong class="green-text">「今すぐ行く店」扱い</strong></p>
+                </div>
+            </div>
+
+            <!-- セクション⑤ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">💡</span>
+                    <span>⑤外構業でこの読みが成立する理由（超重要）</span>
+                </div>
+
+                <div class="box">
+                    <h3>外構は👇</h3>
+                    <ul>
+                        <li><strong>高額</strong></li>
+                        <li><strong>非日常</strong></li>
+                        <li><strong>比較前提</strong></li>
+                        <li><strong>衝動購入しない</strong></li>
+                    </ul>
+                    <p style="margin-top: 12px; color: #333;"><strong>だから 検索 → 比較 → 行動のステップが長い。</strong></p>
+                </div>
+            </div>
+
+            <!-- セクション⑥ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">📈</span>
+                    <span>⑥実データに当てはめると（あなたのケース）</span>
+                </div>
+
+                <div class="data-highlight">
+                    <p><strong>全体：</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 8px;">
+                        <li>検索合計：269,309</li>
+                        <li>MAP合計：76,899</li>
+                    </ul>
+                    <p style="margin-top: 12px;"><span class="arrow">👉</span><strong>検索：MAP ≒ 3.5：1</strong></p>
+                </div>
+
+                <div class="box">
+                    <h3>これは👇</h3>
+                    <ul>
+                        <li>「今すぐ1社に決める人」より</li>
+                        <li><strong>「何社か見てから決めたい人」が圧倒的に多い</strong></li>
+                    </ul>
+                    <p style="margin-top: 12px;">というサイン。</p>
+                </div>
+            </div>
+
+            <!-- セクション⑦ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">⚠️</span>
+                    <span>⑦重要な注意点</span>
+                </div>
+
+                <div class="important-box">
+                    <h3>「比較検討層が多い」＝悪い ではない</h3>
+                    <p>むしろ👇</p>
+                    <ul>
+                        <li>市場がちゃんとある</li>
+                        <li>選ばれる可能性はある</li>
+                    </ul>
+                </div>
+
+                <div class="box">
+                    <h3>問題は👇</h3>
+                    <p><strong>比較の中で"勝ち切れていない"こと</strong></p>
+                </div>
+            </div>
+
+            <!-- セクション⑧ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🔧</span>
+                    <span>⑧じゃあ、どう改善する？</span>
+                </div>
+
+                <div class="important-box">
+                    <h3>比較検討層が多いときにやるべきは👇</h3>
+                    <ul>
+                        <li><span class="red-text">❌ 情報を増やす</span></li>
+                        <li><span class="red-text">❌ 投稿回数を増やす</span></li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>やるべきは👇</strong></p>
+                    <ul style="margin-top: 8px;">
+                        <li><span class="green-text">✔ 比較に勝つ設計</span></li>
+                    </ul>
+                </div>
+
+                <div class="box">
+                    <h3>具体的には👇</h3>
+                    <ul>
+                        <li>写真1〜3枚目で <strong>「この店、他と違う」</strong>が伝わる</li>
+                        <li>投稿で <strong>「自分ごと化」</strong>できる訴求</li>
+                        <li>口コミで 不安を先回りして潰す</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- セクション⑨ -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">✨</span>
+                    <span>⑨まとめ（超大事）</span>
+                </div>
+
+                <div class="conclusion-box">
+                    <p><strong>検索が多いのは</strong> 「迷ってる人が多い」サイン</p>
+                    <p><strong>地図が少ないのは</strong> 「候補に残れていない」サイン</p>
+                    <p style="margin-top: 12px;"><strong>だから 検索 ＞ MAP ＝ 比較検討層が多い</strong> と読める。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📌 つまり：情報を足すのではなく、比較で勝つ設計を優先せよ</p>
+        </div>
+    </div>
+</body>
+</html>
